@@ -1,0 +1,292 @@
+Enter password: ********
+Welcome to the MariaDB monitor.  Commands end with ; or \g.
+Your MariaDB connection id is 3
+Server version: 12.3.2-MariaDB MariaDB Server
+
+Copyright (c) 2000, 2018, Oracle, MariaDB Corporation Ab and others.
+
+Type 'help;' or '\h' for help. Type '\c' to clear the current input statement.
+
+JESSE AFRIYIE-MENSAH
+29722028
+COHORT C
+
+MariaDB [(none)]> CREATE DATABASE Company;
+Query OK, 1 row affected (0.004 sec)
+
+MariaDB [(none)]> USE Company;
+Database changed
+MariaDB [Company]> CREATE TABLE Employee (
+    -> empNo VARCHAR(5) PRIMARY KEY,
+    -> fName VARCHAR(30) NOT NULL,
+    -> lName VARCHAR(30) NOT NULL,
+    -> address VARCHAR(100),
+    -> DOB DATE,
+    -> sex CHAR(1),
+    -> position VARCHAR(30),
+    -> deptNo VARCHAR(5)
+    -> );
+Query OK, 0 rows affected (0.020 sec)
+
+MariaDB [Company]> CREATE TABLE Department (
+    -> deptNo VARCHAR(5) PRIMARY KEY,
+    -> deptName VARCHAR(50) NOT NULL,
+    -> mgrEmpNo VARCHAR(5)
+    -> );
+Query OK, 0 rows affected (0.006 sec)
+
+MariaDB [Company]> CREATE TABLE Project (
+    -> projNo VARCHAR(5) PRIMARY KEY,
+    -> projName VARCHAR(50) NOT NULL,
+    -> deptNo VARCHAR(5),
+    -> FOREIGN KEY (deptNo) REFERENCES Department(deptNo)
+    -> );
+Query OK, 0 rows affected (0.008 sec)
+
+MariaDB [Company]> CREATE TABLE WorksOn (
+    -> empNo VARCHAR(5),
+    -> projNo VARCHAR(5),
+    -> dateWorked DATE,
+    -> hoursWorked DECIMAL(4,1),
+    ->
+    -> PRIMARY KEY (empNo, projNo, dateWorked),
+    -> FOREIGN KEY (empNo) REFERENCES Employee(empNo),
+    -> FOREIGN KEY (projNo) REFERENCES Project(projNo)
+    -> );
+Query OK, 0 rows affected (0.006 sec)
+
+MariaDB [Company]> ALTER TABLE Employee
+    -> ADD CONSTRAINT fk_employee_department
+    -> FOREIGN KEY (mgrEmpNo)
+    -> REFERENCES Employee(empNo);
+ERROR 1072 (42000): Key column 'mgrEmpNo' doesn't exist in table
+MariaDB [Company]> ALTER TABLE Employee
+    -> ADD CONSTRAINT fk_employee_department
+    -> FOREIGN KEY (deptNo)
+    -> REFERENCES Department(deptNo);
+Query OK, 0 rows affected (0.014 sec)
+Records: 0  Duplicates: 0  Warnings: 0
+
+MariaDB [Company]> ALTER TABLE Department
+    -> ADD CONSTRAINT fk_department_manager
+    -> FOREIGN KEY (mgrEmpNo)
+    -> REFERENCES Employee(empNo);
+Query OK, 0 rows affected (0.020 sec)
+Records: 0  Duplicates: 0  Warnings: 0
+
+MariaDB [Company]> INSERT INTO Department (deptNo, deptName, mgrEmpNo) VALUES
+    -> ('D01', 'IT', NULL),
+    -> ('D02', 'Planning', NULL),
+    -> ('D03', 'Finance', NULL),
+    -> ('D04', 'Human Resources', NULL),
+    -> ('D05', 'Marketing', NULL);
+Query OK, 5 rows affected (0.042 sec)
+Records: 5  Duplicates: 0  Warnings: 0
+
+MariaDB [Company]> INSERT INTO Employee
+    -> (empNo, fName, lName, address, DOB, sex, position, deptNo)
+    -> VALUES
+    -> ('E01', 'John', 'Mensah', 'Accra', '1985-04-15', 'M', 'Manager', 'D01'),
+    -> ('E02', 'Mary', 'Owusu', 'Kumasi', '1994-07-20', 'F', 'Systems Analyst', 'D01'),
+    -> ('E03', 'David', 'Boateng', 'Takoradi', '1992-01-10', 'M', 'Programmer', 'D01'),
+    -> ('E04', 'Linda', 'Asare', 'Cape Coast', '1996-09-18', 'F', 'Manager', 'D02'),
+    -> ('E05', 'Michael', 'Ofori', 'Sunyani', '1998-02-12', 'M', 'Planner', 'D02'),
+    -> ('E06', 'Sarah', 'Addo', 'Ho', '1988-11-30', 'F', 'Accountant', 'D03'),
+    -> ('E07', 'James', 'Agyeman', 'Tamale', '1987-03-05', 'M', 'Manager', 'D03'),
+    -> ('E08', 'Grace', 'Antwi', 'Koforidua', '1995-06-25', 'F', 'HR Officer', 'D04'),
+    -> ('E09', 'Daniel', 'Frimpong', 'Bolgatanga', '1993-12-14', 'M', 'Marketing Officer', 'D05'),
+    -> ('E10', 'Esther', 'Nyarko', 'Accra', '1997-08-08', 'F', 'Marketing Assistant', 'D05');
+Query OK, 10 rows affected (0.002 sec)
+Records: 10  Duplicates: 0  Warnings: 0
+
+MariaDB [Company]> UPDATE Department
+    -> SET mgrEmpNo='E01'
+    -> WHERE deptNo='D01';
+Query OK, 1 row affected (0.004 sec)
+Rows matched: 1  Changed: 1  Warnings: 0
+
+MariaDB [Company]>
+MariaDB [Company]> UPDATE Department
+    -> SET mgrEmpNo='E04'
+    -> WHERE deptNo='D02';
+Query OK, 1 row affected (0.001 sec)
+Rows matched: 1  Changed: 1  Warnings: 0
+
+MariaDB [Company]>
+MariaDB [Company]> UPDATE Department
+    -> SET mgrEmpNo='E07'
+    -> WHERE deptNo='D03';
+Query OK, 1 row affected (0.001 sec)
+Rows matched: 1  Changed: 1  Warnings: 0
+
+MariaDB [Company]>
+MariaDB [Company]> UPDATE Department
+    -> SET mgrEmpNo='E08'
+    -> WHERE deptNo='D04';
+Query OK, 1 row affected (0.000 sec)
+Rows matched: 1  Changed: 1  Warnings: 0
+
+MariaDB [Company]>
+MariaDB [Company]> UPDATE Department
+    -> SET mgrEmpNo='E09'
+    -> WHERE deptNo='D05';
+Query OK, 1 row affected (0.002 sec)
+Rows matched: 1  Changed: 1  Warnings: 0
+
+MariaDB [Company]> INSERT INTO Project (projNo, projName, deptNo)
+    -> VALUES
+    -> ('P01','Payroll System','D01'),
+    -> ('P02','Inventory System','D01'),
+    -> ('P03','Strategic Plan 2026','D02'),
+    -> ('P04','Business Expansion','D02'),
+    -> ('P05','Annual Budget','D03'),
+    -> ('P06','Recruitment Portal','D04'),
+    -> ('P07','Training Program','D04'),
+    -> ('P08','Advertising Campaign','D05'),
+    -> ('P09','Customer Survey','D05'),
+    -> ('P10','Financial Audit','D03');
+Query OK, 10 rows affected (0.003 sec)
+Records: 10  Duplicates: 0  Warnings: 0
+
+MariaDB [Company]> INSERT INTO WorksOn
+    -> (empNo, projNo, dateWorked, hoursWorked)
+    -> VALUES
+    -> ('E01','P01','2025-01-10',8),
+    -> ('E02','P01','2025-01-10',7),
+    -> ('E03','P02','2025-01-11',6),
+    -> ('E04','P03','2025-01-12',8),
+    -> ('E05','P04','2025-01-13',7),
+    -> ('E06','P05','2025-01-14',8),
+    -> ('E07','P10','2025-01-15',6),
+    -> ('E08','P06','2025-01-16',8),
+    -> ('E08','P07','2025-01-17',5),
+    -> ('E09','P08','2025-01-18',7),
+    -> ('E10','P09','2025-01-19',6),
+    -> ('E02','P02','2025-01-20',5),
+    -> ('E05','P03','2025-01-21',4),
+    -> ('E03','P01','2025-01-22',8),
+    -> ('E09','P09','2025-01-23',5);
+Query OK, 15 rows affected (0.003 sec)
+Records: 15  Duplicates: 0  Warnings: 0
+
+MariaDB [Company]> SELECT * FROM Department;
++--------+-----------------+----------+
+| deptNo | deptName        | mgrEmpNo |
++--------+-----------------+----------+
+| D01    | IT              | E01      |
+| D02    | Planning        | E04      |
+| D03    | Finance         | E07      |
+| D04    | Human Resources | E08      |
+| D05    | Marketing       | E09      |
++--------+-----------------+----------+
+5 rows in set (0.003 sec)
+
+MariaDB [Company]> SELECT * FROM Employee;
++-------+---------+----------+------------+------------+------+---------------------+--------+
+| empNo | fName   | lName    | address    | DOB        | sex  | position            | deptNo |
++-------+---------+----------+------------+------------+------+---------------------+--------+
+| E01   | John    | Mensah   | Accra      | 1985-04-15 | M    | Manager             | D01    |
+| E02   | Mary    | Owusu    | Kumasi     | 1994-07-20 | F    | Systems Analyst     | D01    |
+| E03   | David   | Boateng  | Takoradi   | 1992-01-10 | M    | Programmer          | D01    |
+| E04   | Linda   | Asare    | Cape Coast | 1996-09-18 | F    | Manager             | D02    |
+| E05   | Michael | Ofori    | Sunyani    | 1998-02-12 | M    | Planner             | D02    |
+| E06   | Sarah   | Addo     | Ho         | 1988-11-30 | F    | Accountant          | D03    |
+| E07   | James   | Agyeman  | Tamale     | 1987-03-05 | M    | Manager             | D03    |
+| E08   | Grace   | Antwi    | Koforidua  | 1995-06-25 | F    | HR Officer          | D04    |
+| E09   | Daniel  | Frimpong | Bolgatanga | 1993-12-14 | M    | Marketing Officer   | D05    |
+| E10   | Esther  | Nyarko   | Accra      | 1997-08-08 | F    | Marketing Assistant | D05    |
++-------+---------+----------+------------+------------+------+---------------------+--------+
+10 rows in set (0.000 sec)
+
+MariaDB [Company]> SELECT * FROM Project;
++--------+----------------------+--------+
+| projNo | projName             | deptNo |
++--------+----------------------+--------+
+| P01    | Payroll System       | D01    |
+| P02    | Inventory System     | D01    |
+| P03    | Strategic Plan 2026  | D02    |
+| P04    | Business Expansion   | D02    |
+| P05    | Annual Budget        | D03    |
+| P06    | Recruitment Portal   | D04    |
+| P07    | Training Program     | D04    |
+| P08    | Advertising Campaign | D05    |
+| P09    | Customer Survey      | D05    |
+| P10    | Financial Audit      | D03    |
++--------+----------------------+--------+
+10 rows in set (0.000 sec)
+
+MariaDB [Company]> SELECT * FROM WorksOn;
++-------+--------+------------+-------------+
+| empNo | projNo | dateWorked | hoursWorked |
++-------+--------+------------+-------------+
+| E01   | P01    | 2025-01-10 |         8.0 |
+| E02   | P01    | 2025-01-10 |         7.0 |
+| E02   | P02    | 2025-01-20 |         5.0 |
+| E03   | P01    | 2025-01-22 |         8.0 |
+| E03   | P02    | 2025-01-11 |         6.0 |
+| E04   | P03    | 2025-01-12 |         8.0 |
+| E05   | P03    | 2025-01-21 |         4.0 |
+| E05   | P04    | 2025-01-13 |         7.0 |
+| E06   | P05    | 2025-01-14 |         8.0 |
+| E07   | P10    | 2025-01-15 |         6.0 |
+| E08   | P06    | 2025-01-16 |         8.0 |
+| E08   | P07    | 2025-01-17 |         5.0 |
+| E09   | P08    | 2025-01-18 |         7.0 |
+| E09   | P09    | 2025-01-23 |         5.0 |
+| E10   | P09    | 2025-01-19 |         6.0 |
++-------+--------+------------+-------------+
+15 rows in set (0.000 sec)
+
+MariaDB [Company]>
+MariaDB [Company]>
+MariaDB [Company]>
+MariaDB [Company]>
+MariaDB [Company]> CREATE VIEW EmployeeProjectDetails AS
+    -> SELECT
+    ->     e.empNo,
+    ->     e.fName,
+    ->     e.lName,
+    ->     p.projName,
+    ->     w.hoursWorked
+    -> FROM Employee e
+    -> JOIN WorksOn w
+    ->     ON e.empNo = w.empNo
+    -> JOIN Project p
+    ->     ON w.projNo = p.projNo;
+Query OK, 0 rows affected (0.005 sec)
+
+MariaDB [Company]> SELECT * FROM EmployeeProjectDetails;
++-------+---------+----------+----------------------+-------------+
+| empNo | fName   | lName    | projName             | hoursWorked |
++-------+---------+----------+----------------------+-------------+
+| E01   | John    | Mensah   | Payroll System       |         8.0 |
+| E02   | Mary    | Owusu    | Payroll System       |         7.0 |
+| E02   | Mary    | Owusu    | Inventory System     |         5.0 |
+| E03   | David   | Boateng  | Payroll System       |         8.0 |
+| E03   | David   | Boateng  | Inventory System     |         6.0 |
+| E04   | Linda   | Asare    | Strategic Plan 2026  |         8.0 |
+| E05   | Michael | Ofori    | Strategic Plan 2026  |         4.0 |
+| E05   | Michael | Ofori    | Business Expansion   |         7.0 |
+| E06   | Sarah   | Addo     | Annual Budget        |         8.0 |
+| E07   | James   | Agyeman  | Financial Audit      |         6.0 |
+| E08   | Grace   | Antwi    | Recruitment Portal   |         8.0 |
+| E08   | Grace   | Antwi    | Training Program     |         5.0 |
+| E09   | Daniel  | Frimpong | Advertising Campaign |         7.0 |
+| E09   | Daniel  | Frimpong | Customer Survey      |         5.0 |
+| E10   | Esther  | Nyarko   | Customer Survey      |         6.0 |
++-------+---------+----------+----------------------+-------------+
+15 rows in set (0.005 sec)
+
+MariaDB [Company]>
+7.27
+A)
+This query is valid. It returns all rows and columns in the view. Columns returned are empNo, projNo, totalHours
+
+B)The query is valid. Retrieves the project number "SCCS" from the view. If no such project exists, no rows are returned.
+
+c)This query is valid. It counts the number of distinct employee-project combinations for employee E1.
+
+d)It is not valid because totalHours must be aggregated or included in the GROUP BY. The correct approach is SUM(totalHours) grouped by empNo.
+
+7.28
+The ExpensiveParts materialized view should be maintained whenever the Part table is modified through inserts, updates, or deletes. If a part with a cost greater than a 1000 pounds is inserted or updated, it's partNo should be added to the view. The view can be maintained without accessing the underlying Part table when a newly inserted row clearly satisfies or does not satisfy the condition partCost>1000. But if an expensive part is updated or deleted, the base table may need to be checked to determine whether another contract for the same partNo still has a cost greater than a 1000 pounds since the view stores unique part numbers.
